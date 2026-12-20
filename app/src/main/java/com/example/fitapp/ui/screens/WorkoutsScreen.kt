@@ -315,8 +315,7 @@ fun WorkoutsScreen(
                                     onClick = { viewingWorkout = workout },
                                     onToggleFavorite = { onToggleFavorite(workout.id) },
                                     onEdit = { editingWorkout = workout },
-                                    onDuplicate = { duplicate(workout) },
-                                    onDelete = { deleteWithUndo(workout) }
+                                    onDuplicate = { duplicate(workout) }
                                 )
                             }
                         }
@@ -426,7 +425,6 @@ private fun RoutineCard(
     onToggleFavorite: () -> Unit,
     onEdit: () -> Unit,
     onDuplicate: () -> Unit,
-    onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = FitTheme.colors
@@ -475,7 +473,7 @@ private fun RoutineCard(
             }
             Column(horizontalAlignment = Alignment.End) {
                 FavoriteToggle(workout, onToggleFavorite)
-                OverflowMenu(workout.name, onEdit = onEdit, onDuplicate = onDuplicate, onDelete = onDelete)
+                OverflowMenu(workout.name, onEdit = onEdit, onDuplicate = onDuplicate)
             }
         }
     }
@@ -499,7 +497,8 @@ private fun OverflowMenu(
     routineName: String,
     onEdit: () -> Unit,
     onDuplicate: () -> Unit,
-    onDelete: () -> Unit
+    // Null hides Delete: the list deletes by swipe, so the menu doesn't offer a second way.
+    onDelete: (() -> Unit)? = null
 ) {
     val colors = FitTheme.colors
     var open by remember { mutableStateOf(false) }
@@ -524,15 +523,17 @@ private fun OverflowMenu(
                     onDuplicate()
                 }
             )
-            FitMenuItem(
-                text = "Delete",
-                icon = Icons.Default.Delete,
-                destructive = true,
-                onClick = {
-                    open = false
-                    onDelete()
-                }
-            )
+            if (onDelete != null) {
+                FitMenuItem(
+                    text = "Delete",
+                    icon = Icons.Default.Delete,
+                    destructive = true,
+                    onClick = {
+                        open = false
+                        onDelete()
+                    }
+                )
+            }
         }
     }
 }
