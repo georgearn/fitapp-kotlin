@@ -23,6 +23,9 @@ build/
 captures/
 .externalNativeBuild/
 
+# --- Local-only docs (corrected copy with the release signing notes) ---
+README.local.md
+
 # --- Not app code ---
 showcase-video/
 Claude outputs/

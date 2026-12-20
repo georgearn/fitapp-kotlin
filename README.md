@@ -49,9 +49,11 @@ and stance words from the name and grouping what's left. Only exercises with a
 real match get a "modifications available" badge; most don't.
 
 ## Requirements
-- **Minimum SDK:** Android 12 (API level 31)
-- **Target SDK:** Android 16 (API level 36)
-- **On-Device AI:** Requires an Android 14+ device with Google AI Core and Gemini Nano model downloaded (e.g., Google Pixel 8/9 series) for the ML Kit GenAI integration.
+- **Minimum SDK:** Android 13 (API level 33)
+- **Target SDK:** Android 17 (API level 37)
+- **On-Device AI:** needs a device whose Google AI Core supports Gemini Nano (Pixel
+  and other supported devices, locked bootloader) with the model already set up,
+  for the ML Kit GenAI integration.
 
 ## Build & Configuration
 The project is built with Gradle and configured with two product flavors: **`full`** and **`lite`**.
@@ -63,16 +65,7 @@ Open the project in Android Studio or run via command line:
 ./gradlew assembleLiteDebug
 ```
 
-### Release Builds
-Release builds require a signing keystore. You can pass your keystore configuration via environment variables before building (or define them in `local.properties`/`gradle.properties`):
-```bash
-export FLET_ANDROID_SIGNING_KEY_STORE="/path/to/android-release.jks"
-export FLET_ANDROID_SIGNING_KEY_STORE_PASSWORD="your_store_password"
-export FLET_ANDROID_SIGNING_KEY_PASSWORD="your_key_password"
-export FLET_ANDROID_SIGNING_KEY_ALIAS="androidrelease"
-
-./gradlew assembleFullRelease
-```
+Debug builds need no signing setup: Android's default per-machine debug key is used.
 
 ### Environment Variables
 - `GEMINI_API_KEY`: Export this before building to embed a default Gemini API key for the Cloud AI fallback. Users can override this at runtime via the app's settings sheet.
@@ -82,8 +75,11 @@ Dark theme (with a light theme option) built entirely in Jetpack Compose. The UI
 
 - **Body** — search + an interactive anatomical front/back body map
   (`ui/components/AnatomicalBodyMap.kt`, SVG assets in `assets/body/`). Tap a
-  muscle, or tap outside the silhouette to clear the selection. Opens into a
-  scrollable, alphabetically-sorted exercise list with equipment filter chips.
+  muscle to highlight it; a card shows its name and exercise count. Tap the
+  card, its Browse button, or the highlighted muscle again to open an
+  alphabetically-sorted exercise list with equipment filter chips. Typing in the
+  search bar replaces the map with matching exercises on the same page. Tap
+  outside the silhouette to clear the selection.
 - **Workouts** — saved workouts, persisted via `data/WorkoutRepository.kt`.
 - **Generate** — two modes:
   - **Rule Builder** — pick target muscles (Upper Body / Lower Body sections,
@@ -112,15 +108,17 @@ Two AI paths, selectable at runtime in `generator/AiWorkoutService.kt`:
 - **Cloud Gemini API** — calls Google's Gemini API (`generator/AiWorkoutService.kt`
   → `generateAiWorkout`). Uses a key entered in Settings (`SettingsSheet.kt`,
   stored via `FitAppViewModel`), falling back to a build-time key from
-  `GEMINI_API_KEY` if set. Tries a list of candidate models in order; falls back
-  to the offline rule-based engine if the key is missing or every call fails.
+  `GEMINI_API_KEY` if set. Tries these models in order: `gemini-4-hydrogen`,
+  `gemini-3.8-flash`, `gemini-3.6-flash`, `gemini-3.5-flash-lite`, with a low
+  thinking level; falls back to the offline rule-based engine if the key is
+  missing or every call fails.
 - **On-Device AI Core** — real on-device Gemini Nano via ML Kit's GenAI Prompt
   API (`com.google.mlkit:genai-prompt`, wired up in `generator/AiCoreEngine.kt`).
-  Pixel-only, requires Android 14+ with AI Core and Gemini Nano present on the
-  device — no download flow in-app, the model is expected to already be set up.
-  Falls back to the offline engine when AI Core isn't available, and hard-caps
-  the response at ML Kit's 256-output-token limit with a terser prompt/response
-  shape than the cloud path uses.
+  Needs AI Core with Gemini Nano already present on the device — no download
+  flow in-app. Falls back to the offline engine when AI Core isn't available.
+  The response size is fitted to the device's token window (up to 1024 output
+  tokens, retried at 256 if the device rejects that), and the result note shows
+  which Nano variant answered.
 
 Both paths fall back to `generateOfflineAiWorkout` (a pure keyword-matching
 algorithm against the local catalog, no network or model required) if anything
