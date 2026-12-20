@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">FitApp</string>
+    <string name="tab_body">Body</string>
+    <string name="tab_workouts">Workouts</string>
+    <string name="tab_generate">Generate</string>
+    <string name="search_exercises">Search exercises, muscles, equipment...</string>
+    <string name="generate_variations">Generate Variations</string>
+    <string name="ai_workout_generator">AI Workout Coach</string>
+    <string name="widget_quick_generate_label">Quick Generate</string>
+    <string name="widget_quick_generate_description">Tap a preset to generate workout variations</string>
+    <string name="widget_exercise_of_day_label">Exercise of the Day</string>
+    <string name="widget_exercise_of_day_description">A new exercise to try every day</string>
+</resources>

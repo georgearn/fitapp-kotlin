@@ -1,0 +1,34 @@
+# --- Secrets and signing: never commit these ---
+.env
+*.keystore
+*.jks
+local.properties
+secrets.properties
+# Without a local debug.keystore, AGP signs debug builds with its own per-machine key.
+
+# --- Exercise library (kept private; the app falls back to a small built-in list) ---
+# ExerciseCatalog.initialize() catches a missing exercises.json and uses fallbackExercises.
+app/src/main/assets/exercises/
+app/src/main/assets/exercises.json
+
+# --- Build output and tool state ---
+build/
+.gradle/
+.kotlin/
+.idea/
+.cxx/
+*.apk
+*.aab
+*.iml
+captures/
+.externalNativeBuild/
+
+# --- Not app code ---
+showcase-video/
+Claude outputs/
+noun_chest_61507.svg
+
+# --- OS / editor noise ---
+.DS_Store
+Thumbs.db
+*.log
